@@ -24,6 +24,30 @@
           "value": "该猜想追问，用于给出直径上界的贪心规则，能否对每一对词都达到它们之间的图距离。"
         }
       },
+      "review": {
+        "boundary_cases": "A nonempty alphabet with empty words gives an admissible order and count and distance both zero. Size one gives an empty processing order. With an empty alphabet and positive length there are no words. At size and length both zero there is an empty word but the reference-symbol existential fails. This is an explicit Lean extension.",
+        "correspondence": {
+          "conclusion": "For each such word pair the positive target asserts the existence of an admissible order whose generated unequal-index pair count is the distance between the endpoints in the induced graph.",
+          "correspondence": "Fin gives a zero-based relabelling of the paper's positions and alphabet. The Parikh vector is implemented as a count function and the word set as a subtype. The frozen text explicitly fixes increasing rank for stage application and compares the length of the generated list after removing equal-index pairs.",
+          "definitions": "Section 2 defines legal two-swaps, letter multiplicities, the fixed-Parikh configuration graph and distance. Lemma 4 and Algorithm 1 fix the frequency ordering and the stagewise pairing of occurrences of the same rank.",
+          "hypotheses": "The endpoints are words of the same length over the same finite alphabet and have equal Parikh vectors. The Lean hypothesis is equality of the full count functions. Admissibility includes all maximal reference choices and all ties in the nonincreasing list.",
+          "reviewer": "site-review-dmOHUkC8o6s7gzn0nnQbexPYMxQjkBdi90-mqv4paCQ",
+          "scope": "The frozen goal is the swap-count condition. A shortest run of the paper's rule needs legal edges and must reach the target as well. The proposed disproof uses a binary pair with one stage, whose count is independent of the order of applications within that stage.",
+          "source_statement": "The last sentence of Section 5 on page 23 asks whether the greedy rule used in Lemma 4 can find a shortest path for any pair of vertices. The preceding sentence explicitly poses the separate general shortest-path problem."
+        },
+        "dependencies": "The registered Lean file imports Mathlib's simple graph metric and defines the swap rule, graphs and count in the file. The paper definitions and Algorithm 1 govern the correspondence. The pinned TrureTuring theorem supplies the separate disproof citation.",
+        "domains": "The frozen binders range over natural alphabet size and word length and over both functions Fin n to Fin s. The source uses one-based labels and specializes the greedy routine to a setting with a reference symbol. The Lean count function and graph use exactly the same alphabet for both endpoints.",
+        "evidence": {
+          "audit_sha256": "549b20102d8872b466d1de28d3a88aa8539851eca02afe8626c5f44b1dc97c07",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a2fe318d7a0a720103ebb9ed779dc3860ed8fb0f1a07f80a463e4a2963e396b3"
+        },
+        "nonvacuity": "The pinned theorem instantiates size two and length four and uses a same-Parikh pair at distance one. Both admissible singleton orders occur for this pair and both yield count two. The refutation therefore uses an instance in the paper's ordinary domain.",
+        "preparer": "site-publication-109f5a4e6264abeca65fecb561bbf5902f329aa3",
+        "reviewer": "site-review-dmOHUkC8o6s7gzn0nnQbexPYMxQjkBdi90-mqv4paCQ",
+        "source_sha256": "3b54e8013b561b34d21d2cd5bb93d769dca4643e43a27fdf9ebab766dc8eef45",
+        "target_digest": "e833bbd85470a42fd2bcc475fb3caabaaa6db99d2505e3706d75aae1337e94f2"
+      },
       "source": {
         "authors": [
           "Duncan Adamson",
@@ -37,7 +61,7 @@
         "revision": "109f5a4e6264abeca65fecb561bbf5902f329aa3",
         "sha256": "3b54e8013b561b34d21d2cd5bb93d769dca4643e43a27fdf9ebab766dc8eef45"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "e833bbd85470a42fd2bcc475fb3caabaaa6db99d2505e3706d75aae1337e94f2"
     }
   }
