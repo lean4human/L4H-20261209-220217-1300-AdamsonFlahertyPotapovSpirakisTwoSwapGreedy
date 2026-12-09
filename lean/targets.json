@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-220217-1300-AdamsonFlahertyPotapovSpirakisTwoSwapGreedy",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Given two words $w,v$ of length $n$ over a finite ordered alphabet $\\Sigma$ with the same Parikh vector $P$, the authors conjecture that the greedy procedure in Algorithm 1 can find a shortest path from $w$ to $v$ in the configuration graph $G(P)$.\n\nThe Lean target asks whether every such pair admits an admissible symbol order $o$ for which the generated swap count equals the graph distance:\n$$\nL_o(w,v)=\\operatorname{dist}_{G(P)}(w,v).\n$$\nHere $L_o(w,v)$ counts the generated index pairs $(i,j)$ with $i\\ne j$.",
+          "title": "Adamson–Flaherty–Potapov–Spirakis conjecture on greedy shortest paths in 2-swap configuration graphs",
+          "value": "The conjecture asks whether the rule used for the diameter upper bound also attains the distance for each individual pair of words."
+        },
+        "zh": {
+          "statement": "设 $w,v$ 是有限有序字母表 $\\Sigma$ 上长度为 $n$、具有相同 Parikh 向量 $P$ 的两个词。原作者猜想，算法 1 的贪心过程能在配置图 $G(P)$ 中找到从 $w$ 到 $v$ 的最短路。\n\nLean 目标问，对每一对这样的词，是否存在允许的符号处理顺序 $o$，使生成的交换次数等于图距离：\n$$\nL_o(w,v)=\\operatorname{dist}_{G(P)}(w,v).\n$$\n这里 $L_o(w,v)$ 计数生成的满足 $i\\ne j$ 的下标对 $(i,j)$。",
+          "title": "Adamson–Flaherty–Potapov–Spirakis 的二交换配置图贪心最短路猜想",
+          "value": "该猜想追问，用于给出直径上界的贪心规则，能否对每一对词都达到它们之间的图距离。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Duncan Adamson",
+          "Nathan Flaherty",
+          "Igor Potapov",
+          "Paul G. Spirakis"
+        ],
+        "locator": "§5, p. 23, final two sentences. The conjecture refers to Lemma 4 and Algorithm 1 in §3, p. 9.",
+        "path": "README.md",
+        "prior_credit": "Adamson, Flaherty, Potapov and Spirakis state the conjecture in §5 of arXiv:2307.01648v3. TrureTuring proves the negation of the registered swap-count condition at the cited revision. Its witness uses a length-four pair over a binary alphabet, with distance one and count two for each admissible symbol order.",
+        "revision": "109f5a4e6264abeca65fecb561bbf5902f329aa3",
+        "sha256": "3b54e8013b561b34d21d2cd5bb93d769dca4643e43a27fdf9ebab766dc8eef45"
+      },
+      "state": "preparing",
+      "target_digest": "e833bbd85470a42fd2bcc475fb3caabaaa6db99d2505e3706d75aae1337e94f2"
+    }
+  }
 }
