@@ -1,0 +1,132 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Given two words $w,v$ of length $n$ over a finite ordered alphabet $\\Sigma$ with the same Parikh vector $P$",
+      "id": "words-and-common-parikh",
+      "lean_fragment": "∀ (s n : ℕ) (w v : Fin n → Fin s) (h : twoSwapParikh v = twoSwapParikh w),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a symbol $a$, the entry $P[a]$ is its number of occurrences.",
+      "id": "parikh-count",
+      "lean_fragment": "def twoSwapParikh (w : Fin n → A) (a : A) : ℕ :=\n  (Finset.univ.filter fun j => w j = a).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The vertices of $G(P)$ are the words with Parikh vector $P$.",
+      "id": "configuration-vertices",
+      "lean_fragment": "def twoSwapConfigGraph (P : A → ℕ) : SimpleGraph {w : Fin n → A // twoSwapParikh w = P} :=\n  (twoSwapWordGraph n A).induce {w | twoSwapParikh w = P}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Two vertices are adjacent when exchanging two positions holding different symbols turns one word into the other.",
+      "id": "legal-edges",
+      "lean_fragment": "def IsTwoSwapOfWord (w v : Fin n → A) : Prop :=\n  ∃ i j : Fin n, i < j ∧ w i ≠ w j ∧ v = twoSwapWord w i j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An admissible order omits one symbol of maximal multiplicity and lists every other symbol exactly once in nonincreasing multiplicity. Ties may be resolved arbitrarily, including the choice of the omitted symbol.",
+      "id": "admissible-orders",
+      "lean_fragment": "∃ r : A, (∀ a, twoSwapParikh w a ≤ twoSwapParikh w r) ∧ o.Nodup ∧ r ∉ o ∧ (∀ a, a ≠ r → a ∈ o) ∧\n    o.Pairwise fun a b => twoSwapParikh w b ≤ twoSwapParikh w a",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each listed symbol, the procedure pairs its $k$th occurrence in the current word with its $k$th occurrence in $v$, taking all pairs before that stage's swaps.",
+      "id": "stage-pairing",
+      "lean_fragment": "def twoSwapStage (u v : Fin n → A) (x : A) : List (Fin n × Fin n) :=\n  (twoSwapOccurrences u x).zip (twoSwapOccurrences v x)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Lean convention applies the pairs in increasing order of $k$",
+      "id": "stage-application",
+      "lean_fragment": "def applyTwoSwaps (u : Fin n → A) (S : List (Fin n × Fin n)) : Fin n → A :=\n  S.foldl (fun c p => c ∘ Equiv.swap p.1 p.2) u\n\ndef greedyTwoSwapPairs (v : Fin n → A) : List A → (Fin n → A) → List (Fin n × Fin n)\n  | [], _ => []\n  | x :: t, u => twoSwapStage u v x ++ greedyTwoSwapPairs v t (applyTwoSwaps u (twoSwapStage u v x))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here $L_o(w,v)$ counts the generated index pairs $(i,j)$ with $i\\ne j$.",
+      "id": "count-distinct-indices",
+      "lean_fragment": "def greedyTwoSwapCount (o : List A) (w v : Fin n → A) : ℕ :=\n  ((greedyTwoSwapPairs v o w).filter fun p => p.1 ≠ p.2).length",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Lean target asks whether every such pair admits an admissible symbol order $o$ for which the generated swap count equals the graph distance:\n$$\nL_o(w,v)=\\operatorname{dist}_{G(P)}(w,v).\n$$",
+      "id": "count-equals-distance",
+      "lean_fragment": "∃ o : List (Fin s), TwoSwapAdmissibleOrder w o ∧\n      greedyTwoSwapCount o w v = (twoSwapConfigGraph (twoSwapParikh w)).dist ⟨w, rfl⟩ ⟨v, h⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its alphabet size and word length range over the natural numbers including zero, and an admissible order requires an omitted reference symbol.",
+      "id": "zero-size-domain",
+      "lean_fragment": "∀ (s n : ℕ) (w v : Fin n → Fin s) (h : twoSwapParikh v = twoSwapParikh w),",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-109f5a4e6264abeca65fecb561bbf5902f329aa3",
+  "reading": {
+    "en": {
+      "contribution": "The registered proposition isolates the count equality implied by a successful shortest run. It tests every equal-Parikh pair and allows an existential choice among all frequency-compatible symbol orders, including every tied maximal reference choice.",
+      "credit": "Duncan Adamson, Nathan Flaherty, Igor Potapov and Paul G. Spirakis posed the conjecture in arXiv:2307.01648v3, Section 5, page 23. The fixed TrureTuring theorem result refutes the registered count condition using a nonempty binary alphabet and length-four words.",
+      "motivation": "Lemma 4 gives a diameter upper bound by selecting swaps greedily. The question in Section 5 asks whether that procedure also attains each pair's graph distance.",
+      "statement": "Given two words $w,v$ of length $n$ over a finite ordered alphabet $\\Sigma$ with the same Parikh vector $P$, the authors conjecture that the greedy procedure in Algorithm 1 can find a shortest path from $w$ to $v$ in the configuration graph $G(P)$.\n\nThe Lean target asks whether every such pair admits an admissible symbol order $o$ for which the generated swap count equals the graph distance:\n$$\nL_o(w,v)=\\operatorname{dist}_{G(P)}(w,v).\n$$\nHere $L_o(w,v)$ counts the generated index pairs $(i,j)$ with $i\\ne j$.",
+      "title": "Adamson–Flaherty–Potapov–Spirakis conjecture on greedy shortest paths in 2-swap configuration graphs"
+    },
+    "zh": {
+      "contribution": "冻结命题单独刻画成功的贪心最短运行必须满足的计数等式。它对任意同 Parikh 向量的词对，允许从所有满足频数约束的符号顺序中选择一个，包含并列最高频时的每种参考符号。",
+      "credit": "Duncan Adamson、Nathan Flaherty、Igor Potapov 和 Paul G. Spirakis 在 arXiv:2307.01648v3 第 5 节第 23 页提出猜想。TrureTuring 的固定声明 result 以长度为四的二元词对否证此处登记的交换计数条件。",
+      "motivation": "论文引理 4 用贪心规则给出二交换配置图的直径上界。第 5 节追问，对图中任意一对词，该规则能否达到这对词的最短路长度。",
+      "statement": "设 $w,v$ 是有限有序字母表 $\\Sigma$ 上长度为 $n$、具有相同 Parikh 向量 $P$ 的两个词。原作者猜想，算法 1 的贪心过程能在配置图 $G(P)$ 中找到从 $w$ 到 $v$ 的最短路。\n\nLean 目标问，对每一对这样的词，是否存在允许的符号处理顺序 $o$，使生成的交换次数等于图距离：\n$$\nL_o(w,v)=\\operatorname{dist}_{G(P)}(w,v).\n$$\n这里 $L_o(w,v)$ 计数生成的满足 $i\\ne j$ 的下标对 $(i,j)$。",
+      "title": "Adamson–Flaherty–Potapov–Spirakis 的二交换配置图贪心最短路猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-220217-1300-AdamsonFlahertyPotapovSpirakisTwoSwapGreedy",
+  "review_scope": {
+    "boundary_cases": "A nonempty alphabet with empty words gives an admissible order and count and distance both zero. Size one gives an empty processing order. With an empty alphabet and positive length there are no words. At size and length both zero there is an empty word but the reference-symbol existential fails. This is an explicit Lean extension.",
+    "correspondence": {
+      "conclusion": "For each such word pair the positive target asserts the existence of an admissible order whose generated unequal-index pair count is the distance between the endpoints in the induced graph.",
+      "correspondence": "Fin gives a zero-based relabelling of the paper's positions and alphabet. The Parikh vector is implemented as a count function and the word set as a subtype. The frozen text explicitly fixes increasing rank for stage application and compares the length of the generated list after removing equal-index pairs.",
+      "definitions": "Section 2 defines legal two-swaps, letter multiplicities, the fixed-Parikh configuration graph and distance. Lemma 4 and Algorithm 1 fix the frequency ordering and the stagewise pairing of occurrences of the same rank.",
+      "hypotheses": "The endpoints are words of the same length over the same finite alphabet and have equal Parikh vectors. The Lean hypothesis is equality of the full count functions. Admissibility includes all maximal reference choices and all ties in the nonincreasing list.",
+      "reviewer": "site-review-dmOHUkC8o6s7gzn0nnQbexPYMxQjkBdi90-mqv4paCQ",
+      "scope": "The frozen goal is the swap-count condition. A shortest run of the paper's rule needs legal edges and must reach the target as well. The proposed disproof uses a binary pair with one stage, whose count is independent of the order of applications within that stage.",
+      "source_statement": "The last sentence of Section 5 on page 23 asks whether the greedy rule used in Lemma 4 can find a shortest path for any pair of vertices. The preceding sentence explicitly poses the separate general shortest-path problem."
+    },
+    "dependencies": "The registered Lean file imports Mathlib's simple graph metric and defines the swap rule, graphs and count in the file. The paper definitions and Algorithm 1 govern the correspondence. The pinned TrureTuring theorem supplies the separate disproof citation.",
+    "domains": "The frozen binders range over natural alphabet size and word length and over both functions Fin n to Fin s. The source uses one-based labels and specializes the greedy routine to a setting with a reference symbol. The Lean count function and graph use exactly the same alphabet for both endpoints.",
+    "nonvacuity": "The pinned theorem instantiates size two and length four and uses a same-Parikh pair at distance one. Both admissible singleton orders occur for this pair and both yield count two. The refutation therefore uses an instance in the paper's ordinary domain.",
+    "preparer": "site-publication-109f5a4e6264abeca65fecb561bbf5902f329aa3",
+    "reviewer": "site-review-dmOHUkC8o6s7gzn0nnQbexPYMxQjkBdi90-mqv4paCQ",
+    "source_sha256": "3b54e8013b561b34d21d2cd5bb93d769dca4643e43a27fdf9ebab766dc8eef45",
+    "target_digest": "e833bbd85470a42fd2bcc475fb3caabaaa6db99d2505e3706d75aae1337e94f2"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Duncan Adamson",
+      "Nathan Flaherty",
+      "Igor Potapov",
+      "Paul G. Spirakis"
+    ],
+    "locator": "§5, p. 23, final two sentences. The conjecture refers to Lemma 4 and Algorithm 1 in §3, p. 9.",
+    "path": "README.md",
+    "prior_credit": "Adamson, Flaherty, Potapov and Spirakis state the conjecture in §5 of arXiv:2307.01648v3. TrureTuring proves the negation of the registered swap-count condition at the cited revision. Its witness uses a length-four pair over a binary alphabet, with distance one and count two for each admissible symbol order.",
+    "revision": "109f5a4e6264abeca65fecb561bbf5902f329aa3",
+    "sha256": "3b54e8013b561b34d21d2cd5bb93d769dca4643e43a27fdf9ebab766dc8eef45"
+  },
+  "source_digest": "3b54e8013b561b34d21d2cd5bb93d769dca4643e43a27fdf9ebab766dc8eef45",
+  "sources": {
+    "README.md": {
+      "sha256": "3b54e8013b561b34d21d2cd5bb93d769dca4643e43a27fdf9ebab766dc8eef45"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.SimpleGraph.Metric\n\nvariable {A : Type*} [DecidableEq A] {n : ℕ}\n\ndef twoSwapWord (w : Fin n → A) (i j : Fin n) : Fin n → A :=\n  w ∘ Equiv.swap i j\n\ndef twoSwapParikh (w : Fin n → A) (a : A) : ℕ :=\n  (Finset.univ.filter fun j => w j = a).card\n\n/-- Definition 1 exchanges two positions holding different symbols. -/\ndef IsTwoSwapOfWord (w v : Fin n → A) : Prop :=\n  ∃ i j : Fin n, i < j ∧ w i ≠ w j ∧ v = twoSwapWord w i j\n\ndef twoSwapWordGraph (n : ℕ) (A : Type*) [DecidableEq A] : SimpleGraph (Fin n → A) :=\n  SimpleGraph.fromRel IsTwoSwapOfWord\n\n/-- The configuration graph induced on words with the given Parikh vector. -/\ndef twoSwapConfigGraph (P : A → ℕ) : SimpleGraph {w : Fin n → A // twoSwapParikh w = P} :=\n  (twoSwapWordGraph n A).induce {w | twoSwapParikh w = P}\n\ndef twoSwapOccurrences (w : Fin n → A) (x : A) : List (Fin n) :=\n  (List.finRange n).filter fun i => w i = x\n\n/-- Pair equal-rank occurrences using the current word before the stage is applied. -/\ndef twoSwapStage (u v : Fin n → A) (x : A) : List (Fin n × Fin n) :=\n  (twoSwapOccurrences u x).zip (twoSwapOccurrences v x)\n\n/-- Apply the stage in increasing order of occurrence rank. -/\ndef applyTwoSwaps (u : Fin n → A) (S : List (Fin n × Fin n)) : Fin n → A :=\n  S.foldl (fun c p => c ∘ Equiv.swap p.1 p.2) u\n\ndef greedyTwoSwapPairs (v : Fin n → A) : List A → (Fin n → A) → List (Fin n × Fin n)\n  | [], _ => []\n  | x :: t, u => twoSwapStage u v x ++ greedyTwoSwapPairs v t (applyTwoSwaps u (twoSwapStage u v x))\n\n/-- Count every generated pair with distinct indices. -/\ndef greedyTwoSwapCount (o : List A) (w v : Fin n → A) : ℕ :=\n  ((greedyTwoSwapPairs v o w).filter fun p => p.1 ≠ p.2).length\n\n/-- Omit a maximal-count reference symbol and process the others in nonincreasing count. -/\ndef TwoSwapAdmissibleOrder [Fintype A] (w : Fin n → A) (o : List A) : Prop :=\n  ∃ r : A, (∀ a, twoSwapParikh w a ≤ twoSwapParikh w r) ∧ o.Nodup ∧ r ∉ o ∧ (∀ a, a ≠ r → a ∈ o) ∧\n    o.Pairwise fun a b => twoSwapParikh w b ≤ twoSwapParikh w a\n\n/-- The swap-count condition for the greedy conjecture in Section 5. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (s n : ℕ) (w v : Fin n → Fin s) (h : twoSwapParikh v = twoSwapParikh w),\n    ∃ o : List (Fin s), TwoSwapAdmissibleOrder w o ∧\n      greedyTwoSwapCount o w v = (twoSwapConfigGraph (twoSwapParikh w)).dist ⟨w, rfl⟩ ⟨v, h⟩\n",
+    "state": "preparing",
+    "target_digest": "e833bbd85470a42fd2bcc475fb3caabaaa6db99d2505e3706d75aae1337e94f2"
+  },
+  "target_id": "proposition"
+}

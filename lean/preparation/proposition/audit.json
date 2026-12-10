@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The sizes include zero in Lean. A word over an empty alphabet requires the position type to be empty.",
+      "clause": "words-and-common-parikh",
+      "conclusion": "Every such input to the implication has its own existential choice of a processing order.",
+      "definitions": "Fin n represents the n positions and Fin s represents the finite ordered alphabet after relabelling.",
+      "dependencies": "The binder depends on twoSwapParikh, whose counts are computed over all positions of each word.",
+      "hypotheses": "Both words use the same n and s, and equality of the Parikh functions identifies every symbol count.",
+      "nonvacuity": "The pinned result uses size two and length four with both Parikh vectors equal to (2, 2).",
+      "quantifiers": "The target quantifies over both sizes, both words and the proof of the full Parikh equality.",
+      "scope_and_credit": "The word model comes from Section 2 on page 4. The every-pair scope comes from the final sentence on page 23.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Absent symbols have zero count, including all symbols of a nonempty alphabet when the word is empty.",
+      "clause": "parikh-count",
+      "conclusion": "Evaluating the Parikh function at a symbol gives the count used in the graph and in frequency ordering.",
+      "definitions": "The cardinality of the filtered universe of indices counts exactly the positions carrying the symbol.",
+      "dependencies": "Only finite index enumeration, symbol equality and finite set cardinality enter this definition.",
+      "hypotheses": "All indices are in the finite word domain. Decidable equality tests the symbol at each position.",
+      "nonvacuity": "The registered binary witness has both symbols occurring twice in each word.",
+      "quantifiers": "For any word and each symbol, the definition returns one natural multiplicity.",
+      "scope_and_credit": "Section 2, page 4 defines the Parikh entries by exactly this cardinality.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A realizable P fixes the length through the sum of its counts. Two empty endpoints give the same vertex.",
+      "clause": "configuration-vertices",
+      "conclusion": "The induced graph retains the two-swap edges on the common Parikh class.",
+      "definitions": "The subtype consists of the words whose full Parikh function equals P, with the word graph induced on it.",
+      "dependencies": "The construction uses twoSwapParikh and the ambient graph twoSwapWordGraph.",
+      "hypotheses": "For the registered endpoints P is the count function of w, and h certifies that v belongs to the same subtype.",
+      "nonvacuity": "Every actual input pair supplies the vertex for w by reflexivity and the vertex for v by h.",
+      "quantifiers": "At fixed word length and alphabet, the construction takes one prescribed Parikh function P.",
+      "scope_and_credit": "This is the vertex set in Definition 2, page 5. Using the ambient word graph and subtype is an encoding choice.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When length is below two or all letters in a word agree, there is no pair eligible for an edge.",
+      "clause": "legal-edges",
+      "conclusion": "The relation requires v to be the exchanged word and induces the corresponding undirected adjacency on the class.",
+      "definitions": "The swap precomposes the word with Equiv.swap, exchanging exactly the values at the two chosen positions.",
+      "dependencies": "IsTwoSwapOfWord calls twoSwapWord. SimpleGraph.fromRel and graph induction produce the undirected class graph.",
+      "hypotheses": "The index order i < j chooses one representation of the pair and w i ≠ w j makes the swap a genuine edge.",
+      "nonvacuity": "The pinned binary witness is adjacent by swapping the endpoints, which carry different symbols.",
+      "quantifiers": "Adjacency is witnessed by an existential pair of positions in the common word domain.",
+      "scope_and_credit": "Definitions 1 and 2 on pages 4 and 5 supply the legal swaps and graph edges used for distance.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a singleton alphabet the list is empty. With equal counts either symbol can be omitted in a binary alphabet.",
+      "clause": "admissible-orders",
+      "conclusion": "An admissible list realizes a frequency ordering with an eligible symbol as the omitted label 1.",
+      "definitions": "Nodup, exclusion of r, coverage and Pairwise together give exactly the allowed nonincreasing lists.",
+      "dependencies": "Admissibility depends on the Parikh counts and on list membership, distinctness and pairwise ordering.",
+      "hypotheses": "The comparisons use multiplicities of w, which agree with those of v by the input equality.",
+      "nonvacuity": "The binary counterexample includes both singleton lists, one for each equal-frequency reference choice.",
+      "quantifiers": "Each proposed list must admit one maximal-frequency reference. Every other alphabet symbol is covered.",
+      "scope_and_credit": "Lemma 4 orders P[1] through P[σ] and Algorithm 1 line 2 skips symbol 1. Allowing all tied relabellings gives the registered scope.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A symbol of multiplicity zero generates an empty stage and an aligned occurrence generates an equal-index pair.",
+      "clause": "stage-pairing",
+      "conclusion": "The stage is determined from the fixed target word and the current word at the start of the stage.",
+      "definitions": "Occurrence lists filter List.finRange and therefore retain increasing position order. Zip pairs equal ranks.",
+      "dependencies": "twoSwapStage depends on twoSwapOccurrences for both words and on list zip.",
+      "hypotheses": "The current and target multiplicities agree because transpositions preserve counts and the initial Parikh vectors match.",
+      "nonvacuity": "Each symbol in the binary witness occurs twice, so the sole processing stage pairs two equal-rank occurrences.",
+      "quantifiers": "For each processed symbol x the stage pairs positions at every occurrence rank of x.",
+      "scope_and_credit": "Algorithm 1 lines 3–7 on page 9 explicitly use kth occurrences, with application deferred to line 8.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty list terminates the recursion, and swapping equal indices in the fold leaves the current word fixed.",
+      "clause": "stage-application",
+      "conclusion": "The recursion concatenates all generated pairs, carrying the updated current word to the next stage.",
+      "definitions": "A left fold over the zipped list realizes increasing rank, and recursion continues from the resulting word.",
+      "dependencies": "The fold uses transposition composition and the recursion uses the preceding stage computation.",
+      "hypotheses": "The stage has been computed from the same initial current word before the fold changes any position.",
+      "nonvacuity": "There is one stage in the binary witness, so its generated pair count is independent of application order.",
+      "quantifiers": "The fold acts on every pair in a stage and recursion acts on every symbol in the chosen list.",
+      "scope_and_credit": "Algorithm 1 line 8 applies the stage set and clears it. Increasing rank is the manuscript's explicit Lean convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A diagonal pair is omitted. An unequal-index pair is counted even if its current symbols agree.",
+      "clause": "count-distinct-indices",
+      "conclusion": "The resulting natural number is the left side of the frozen equality.",
+      "definitions": "The filter tests inequality of indices, and length counts surviving list entries with multiplicity.",
+      "dependencies": "The count depends on greedyTwoSwapPairs and filtered list length, independently of path legality.",
+      "hypotheses": "The counted pairs come from the stage algorithm. The filter depends solely on the position indices.",
+      "nonvacuity": "The fixed theorem records two surviving pairs in the unique processing stage for either admissible order.",
+      "quantifiers": "For a given list and ordered pair of words the count runs over the entire generated pair list.",
+      "scope_and_credit": "Algorithm 1 supplies the rank pair generation. The manuscript specifies this count as the formal condition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The diagonal graph distance is zero. In a nonempty alphabet an admissible order gives zero count on a diagonal pair.",
+      "clause": "count-equals-distance",
+      "conclusion": "The positive target requires equality of natural numbers. The proposed submission derives its negation from the pinned theorem.",
+      "definitions": "The left side counts generated unequal-index pairs, and SimpleGraph.dist gives minimum edge length on the shared Parikh class.",
+      "dependencies": "The goal combines admissible ordering, stage count and Mathlib graph distance on the induced configuration graph.",
+      "hypotheses": "Both endpoints inhabit the induced graph using reflexivity and h respectively. The same o must be admissible and realize the equality.",
+      "nonvacuity": "The pinned result uses a genuine distance-one pair and records count two for each admissible order.",
+      "quantifiers": "The existential order is inside the universal quantifiers. A different order can serve each word pair.",
+      "scope_and_credit": "Section 5 poses shortest-path optimality for Algorithm 1. The frozen count isolates a condition required of a shortest run, and the one-stage witness is insensitive to application order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For s = 0 and n > 0 the word binders are vacuous. For n = 0 and s > 0 all multiplicities are zero and a tied reference can be chosen.",
+      "clause": "zero-size-domain",
+      "conclusion": "The existential reference fails for that empty alphabet. The quoted manuscript explicitly records the required reference.",
+      "definitions": "Fin 0 is empty, and TwoSwapAdmissibleOrder begins with an existential reference in the alphabet.",
+      "dependencies": "The edge cases follow from the two Fin domains and the reference existential in the frozen definitions.",
+      "hypotheses": "At size and length zero there is an empty word with equal Parikh functions for the identical pair.",
+      "nonvacuity": "The theorem result instead specializes both sizes to positive values in the ordinary two-symbol case.",
+      "quantifiers": "Each natural size and length lies under the universal quantifiers, including zero for either binder.",
+      "scope_and_credit": "This boundary convention is explicit in the registered target. The Lemma 4 routine works with a designated symbol 1.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "a2fe318d7a0a720103ebb9ed779dc3860ed8fb0f1a07f80a463e4a2963e396b3",
+  "repository": "lean4human/L4H-20261209-220217-1300-AdamsonFlahertyPotapovSpirakisTwoSwapGreedy",
+  "reviewer_operation": "site-review-dmOHUkC8o6s7gzn0nnQbexPYMxQjkBdi90-mqv4paCQ",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The review checked arXiv:2307.01648v3 Section 2 on pages 4–6, Lemma 4 and Algorithm 1 on page 9, and the closing conjecture on page 23 against the frozen problem sections of README.md and Target.lean. The clauses account for the word domains, shared Parikh counts, vertices, legal edges, frequency-compatible orders, equal-rank pairs, stage application, count, distance equality and the zero-size cases. The source asks whether the greedy algorithm finds a shortest path, which requires legal edges and arrival at the target. The manuscript explicitly registers the count equality and a rank application convention. The one-stage binary counterexample applies to both reference choices and its count is independent of the in-stage order. The preceding page-23 sentence poses the independent shortest-path computation problem, with Corollary 6 on page 11 giving a maximum-cycle cover characterization. The pinned disproof is credited to TrureTuring for the registered condition.",
+  "source_digest": "3b54e8013b561b34d21d2cd5bb93d769dca4643e43a27fdf9ebab766dc8eef45",
+  "target_id": "proposition"
+}
